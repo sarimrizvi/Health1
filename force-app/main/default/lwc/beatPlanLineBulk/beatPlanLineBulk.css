@@ -1,0 +1,186 @@
+/* Allow the date picker calendar to extend below the card boundary.
+   No ancestor may have overflow other than visible, or the browser will
+   force overflow-y to match and clip the dropdown. */
+.slds-box,
+.slds-card,
+.slds-card__body {
+    overflow: visible !important;
+}
+
+:host {
+    display: block;
+    overflow: visible;
+}
+
+/* Bulk-entry: header bar + flex rows. No horizontal scroll — cells
+   compress on narrow screens so the calendar can render uncliped. */
+.bpl-scroll {
+    width: 100%;
+    overflow: visible;
+}
+
+.bpl-row {
+    flex-wrap: nowrap;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.bpl-row_header {
+    background-color: #fafaf9;
+    font-weight: 600;
+    color: #444;
+    border-bottom: 2px solid #c9c9c9;
+}
+
+.bpl-cell {
+    flex-shrink: 1;
+    min-width: 0;
+    padding: 0 0.35rem;
+    box-sizing: border-box;
+}
+
+/* Smaller base widths — cells can shrink without forcing horizontal scroll.
+   Use flex-grow so wider screens distribute extra space. */
+.bpl-col-line      { flex: 0 0 2.25rem; text-align: center; }
+.bpl-col-date      { flex: 0 0 8.5rem; }
+.bpl-col-type      { flex: 1 1 0; }
+.bpl-col-account   { flex: 1 1 0; }
+.bpl-col-contact   { flex: 1 1 0; }
+.bpl-col-lead      { flex: 1 1 0; }
+.bpl-col-joint     { flex: 0 0 4rem; text-align: center; }
+.bpl-col-objective { flex: 2 1 0; }
+.bpl-col-actions   { flex: 0 0 2.5rem; text-align: center; }
+
+/* Mobile action bar is hidden on desktop */
+.bpl-mobile-actions { display: none; }
+
+/* QA #19: bottom action bar — sticky to bottom of the card body so save buttons
+   stay visible when users have many rows. Hidden on mobile (mobile uses
+   .bpl-mobile-actions at the top of body, lines 10-13). */
+.bpl-bottom-actions {
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+    border-top: 1px solid #e5e5e5;
+    z-index: 2;
+}
+
+/* ── Tablet layout (481px – 1024px) ──────────────────────
+   Lightning input pills enforce ~120px intrinsic width; on tablet the
+   flex cells compress below that and overlap. Wrap each row to a
+   2-column grid so each cell gets ~50% width with breathing room.
+   Header bar is hidden; per-cell labels come from data-label::before. */
+@media (min-width: 481px) and (max-width: 1024px) {
+
+    .bpl-row_header { display: none; }
+
+    .bpl-row {
+        flex-wrap: wrap !important;
+        border: 1px solid #dddbda;
+        border-radius: 0.25rem;
+        margin-bottom: 0.5rem;
+        padding: 0.4rem 0.25rem 0.6rem;
+        background: #fff;
+    }
+
+    .bpl-col-line {
+        flex: 0 0 auto;
+        font-weight: 600;
+        align-self: center;
+    }
+    .bpl-col-actions {
+        flex: 0 0 auto;
+        margin-left: auto;
+        align-self: center;
+    }
+
+    /* Two-column grid for field cells — 50% each minus gutter padding */
+    .bpl-col-date,
+    .bpl-col-type,
+    .bpl-col-account,
+    .bpl-col-contact,
+    .bpl-col-lead,
+    .bpl-col-joint,
+    .bpl-col-objective {
+        flex: 0 0 50%;
+        padding: 0.2rem 0.35rem;
+        box-sizing: border-box;
+    }
+
+    /* Objective spans full row — longest content */
+    .bpl-col-objective { flex: 0 0 100%; }
+
+    .bpl-col-date::before,
+    .bpl-col-type::before,
+    .bpl-col-account::before,
+    .bpl-col-contact::before,
+    .bpl-col-lead::before,
+    .bpl-col-joint::before,
+    .bpl-col-objective::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        color: #514f4d;
+        text-transform: uppercase;
+        letter-spacing: 0.0625rem;
+        margin: 0 0 0.1rem;
+    }
+}
+
+/* ── Mobile / phone layout ──────────────────────────────── */
+@media (max-width: 480px) {
+
+    /* Hide the header-slot buttons, show the in-body bar instead */
+    .bpl-actions      { display: none; }
+    .bpl-mobile-actions { display: flex; justify-content: flex-end; }
+    /* Mobile already has top action bar; hide bottom bar to avoid clutter */
+    .bpl-bottom-actions { display: none; }
+
+    /* Hide the desktop column header — each field shows its own label */
+    .bpl-row_header { display: none; }
+
+    /* Each data row becomes a stacked card */
+    .bpl-row {
+        flex-wrap: wrap !important;
+        border: 1px solid #dddbda;
+        border-radius: 0.25rem;
+        margin-bottom: 0.75rem;
+        padding: 0.4rem 0.25rem 0.6rem;
+        background: #fff;
+    }
+
+    /* Row number stays left, delete icon stays right, both on the same top strip */
+    .bpl-col-line    { flex: 0 0 auto; font-weight: 600; align-self: center; }
+    .bpl-col-actions { flex: 0 0 auto; margin-left: auto; align-self: center; }
+
+    /* Every field cell stretches to full width */
+    .bpl-col-date,
+    .bpl-col-type,
+    .bpl-col-account,
+    .bpl-col-contact,
+    .bpl-col-lead,
+    .bpl-col-joint,
+    .bpl-col-objective {
+        flex: 0 0 100%;
+        padding: 0.15rem 0.35rem;
+    }
+
+    /* Render the data-label value as an inline field label */
+    .bpl-col-date::before,
+    .bpl-col-type::before,
+    .bpl-col-account::before,
+    .bpl-col-contact::before,
+    .bpl-col-lead::before,
+    .bpl-col-joint::before,
+    .bpl-col-objective::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        color: #514f4d;
+        text-transform: uppercase;
+        letter-spacing: 0.0625rem;
+        margin: 0.35rem 0 0.1rem;
+    }
+}

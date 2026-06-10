@@ -1,0 +1,70 @@
+<template>
+    <lightning-card title="Coaching Cycle History — by Year" icon-name="standard:timesheet">
+        <div class="slds-p-around_medium">
+
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-color_error">{errorMessage}</div>
+            </template>
+
+            <template lwc:elseif={hasGroups}>
+                <p class="slds-text-body_small slds-m-bottom_small slds-text-color_weak">
+                    Direct reports' coaching cycles, grouped by calendar year (newest first). Expand a year to drill in.
+                </p>
+                <lightning-accordion allow-multiple-sections-open active-section-name={activeYears}>
+                    <template for:each={yearGroups} for:item="grp">
+                        <lightning-accordion-section
+                            key={grp.year}
+                            name={grp.year}
+                            label={grp.accordionLabel}>
+                            <ul class="slds-has-dividers_around-space">
+                                <template for:each={grp.cycles} for:item="c">
+                                    <li key={c.id}
+                                        class="slds-item slds-p-around_small slds-box slds-box_x-small slds-m-bottom_x-small">
+                                        <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                            <div>
+                                                <a href={c.id} target="_blank" class="slds-text-link slds-text-title_bold">
+                                                    {c.name}
+                                                </a>
+                                                <span class="slds-text-body_small slds-text-color_weak slds-m-left_small">
+                                                    <template lwc:if={c.repName}>
+                                                        {c.repName}&nbsp;•&nbsp;
+                                                    </template>
+                                                    {c.formType}
+                                                    <template lwc:if={c.halfYear}>
+                                                        &nbsp;•&nbsp;{c.halfYear}
+                                                    </template>
+                                                </span>
+                                            </div>
+                                            <lightning-badge label={c.status}></lightning-badge>
+                                        </div>
+                                        <div class="slds-grid slds-grid_align-spread slds-m-top_xx-small slds-text-body_small">
+                                            <span>
+                                                <lightning-formatted-date-time value={c.startDate}></lightning-formatted-date-time>
+                                                &nbsp;→&nbsp;
+                                                <lightning-formatted-date-time value={c.endDate}></lightning-formatted-date-time>
+                                            </span>
+                                            <span class="slds-text-color_weak">
+                                                Submitted sessions: <strong>{c.submittedCount}</strong>
+                                                <template lwc:if={c.coachScoreAvg}>
+                                                    &nbsp;•&nbsp;Coach avg: <strong>{c.coachScoreAvg}</strong>
+                                                </template>
+                                            </span>
+                                        </div>
+                                    </li>
+                                </template>
+                            </ul>
+                        </lightning-accordion-section>
+                    </template>
+                </lightning-accordion>
+            </template>
+
+            <template lwc:elseif={loaded}>
+                <p class="slds-text-body_small slds-text-color_weak">
+                    No coaching cycles found. If you expect data here, confirm Rep Profiles have
+                    <code>L1_Manager__c</code> pointing at you.
+                </p>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

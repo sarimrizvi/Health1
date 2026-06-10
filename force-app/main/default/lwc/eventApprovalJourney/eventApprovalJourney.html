@@ -1,0 +1,51 @@
+<template>
+    <lightning-card title="Approval Journey" icon-name="standard:approval">
+        <template lwc:if={error}>
+            <div class="slds-p-horizontal_medium slds-text-color_error">{error}</div>
+        </template>
+
+        <template lwc:if={noProcessYet}>
+            <div class="slds-p-horizontal_medium slds-text-color_weak slds-p-bottom_small">
+                No approval process started yet. Submit the event to begin the journey.
+            </div>
+        </template>
+
+        <template lwc:if={hasJourney}>
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                <p class="slds-text-color_weak slds-m-bottom_small slds-text-body_small">
+                    Overall status: <strong>{journey.overallStatus}</strong>
+                    <template lwc:if={journey.currentLabel}>
+                        &nbsp;— {journey.currentLabel}
+                    </template>
+                </p>
+                <ul class="slds-list_vertical slds-has-dividers_around-space">
+                    <template for:each={journey.steps} for:item="step">
+                        <li key={step.key} class="slds-item slds-p-vertical_x-small">
+                            <div class="slds-grid slds-grid_vertical-align-start slds-gutters_x-small">
+                                <div class="slds-col slds-no-flex slds-p-top_xxx-small">
+                                    <lightning-icon icon-name={step.iconClass} size="small"></lightning-icon>
+                                </div>
+                                <div class="slds-col">
+                                    <p class="slds-text-body_regular">
+                                        <strong>{step.label}</strong>
+                                        <template lwc:if={step.actorName}>
+                                            &nbsp;— {step.actorName}
+                                        </template>
+                                    </p>
+                                    <template lwc:if={step.actionedDate}>
+                                        <p class="slds-text-body_small slds-text-color_weak">
+                                            <lightning-formatted-date-time value={step.actionedDate}></lightning-formatted-date-time>
+                                        </p>
+                                    </template>
+                                    <template lwc:if={step.comments}>
+                                        <p class="slds-text-body_small slds-p-top_xxx-small">{step.comments}</p>
+                                    </template>
+                                </div>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </div>
+        </template>
+    </lightning-card>
+</template>

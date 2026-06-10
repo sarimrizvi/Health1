@@ -1,0 +1,86 @@
+<template>
+    <lightning-card title="Add Product to Opportunity" icon-name="standard:product">
+        <div class="slds-p-around_medium">
+
+            <template lwc:if={recordId}>
+                <lightning-combobox
+                    name="vertical"
+                    label="Vertical"
+                    value={selectedVertical}
+                    options={verticalOptions}
+                    onchange={handleVerticalChange}
+                    class="slds-m-bottom_small">
+                </lightning-combobox>
+
+                <lightning-combobox
+                    name="division"
+                    label="Division"
+                    value={selectedDivision}
+                    options={divisionOptions}
+                    onchange={handleDivisionChange}
+                    placeholder="Select Division"
+                    disabled={divisionDisabled}
+                    class="slds-m-bottom_small">
+                </lightning-combobox>
+
+                <lightning-combobox
+                    name="category"
+                    label="Category"
+                    value={selectedCategory}
+                    options={categoryOptions}
+                    onchange={handleCategoryChange}
+                    placeholder="Select Category"
+                    class="slds-m-bottom_small">
+                </lightning-combobox>
+
+                <lightning-combobox
+                    name="product"
+                    label="Product (SKU)"
+                    value={selectedProductId}
+                    options={productOptions}
+                    onchange={handleProductChange}
+                    placeholder="Select Product"
+                    class="slds-m-bottom_small">
+                </lightning-combobox>
+
+                <lightning-input
+                    type="number"
+                    label="Quantity"
+                    value={quantity}
+                    onchange={handleQuantityChange}
+                    min="0"
+                    step="0.01"
+                    class="slds-m-bottom_small">
+                </lightning-input>
+
+                <lightning-input
+                    type="number"
+                    label="Unit Price"
+                    value={unitPrice}
+                    onchange={handleUnitPriceChange}
+                    min="0"
+                    step="0.01"
+                    class="slds-m-bottom_small">
+                </lightning-input>
+
+                <lightning-button
+                    label="Add Product to Opportunity"
+                    variant="brand"
+                    onclick={handleAdd}
+                    disabled={addDisabled}>
+                </lightning-button>
+
+                <p class="slds-text-body_small slds-m-top_small slds-text-color_weak">
+                    Adds an Opportunity Product line item and stamps SKU Code + SKU Name on this Opportunity. Business Potential auto-rolls up.
+                </p>
+            </template>
+
+            <template lwc:else>
+                <div class="slds-text-color_weak slds-text-body_small">
+                    Open an Opportunity record to use this picker.
+                </div>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

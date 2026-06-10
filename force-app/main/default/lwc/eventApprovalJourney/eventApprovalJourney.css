@@ -1,0 +1,13 @@
+/* Defensive override for residual SLDS timeline ::before connector line
+   that overlapped with text in the approval journey. Pairs with the markup
+   change away from slds-timeline classes. */
+.slds-timeline__item_expandable::before,
+.slds-item::before {
+    display: none !important;
+    content: none !important;
+}
+
+.slds-item {
+    border-left: none !important;
+    padding-left: 0;
+}

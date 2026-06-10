@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Coaching Cycle Yearly History</masterLabel>
+    <description>Collapsible accordion of a Rep Profile's coaching cycles grouped by calendar year. On Rep_Profile record page reads recordId; on App page accepts repProfileId via App Builder.</description>
+    <targets>
+        <target>lightning__RecordPage</target>
+        <target>lightning__AppPage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <objects>
+                <object>Rep_Profile__c</object>
+            </objects>
+        </targetConfig>
+        <targetConfig targets="lightning__AppPage">
+            <property name="repProfileId" type="String" label="Rep Profile Id"
+                description="Hardcode a Rep Profile Id, or leave blank and surface this LWC on the Rep_Profile record page instead."/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

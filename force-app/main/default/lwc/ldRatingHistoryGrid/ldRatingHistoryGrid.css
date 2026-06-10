@@ -1,0 +1,59 @@
+.grid-scroll {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.coaching-form-table {
+    table-layout: fixed;
+    width: 100%;
+    min-width: 900px;
+}
+
+.coaching-form-table th,
+.coaching-form-table td {
+    word-break: break-word;
+    white-space: normal;
+    vertical-align: top;
+}
+
+.col-competency {
+    width: 14%;
+}
+
+.col-subcompetency {
+    width: 28%;
+}
+
+.col-rating {
+    width: 9%;
+}
+
+.col-numeric {
+    width: 7%;
+    text-align: center;
+}
+
+.col-observations {
+    width: 18%;
+}
+
+.summary-row {
+    background-color: #f3f3f3;
+    font-weight: 600;
+}
+
+.summary-row td {
+    border-top: 1px solid #c9c9c9;
+    border-bottom: 2px solid #747474;
+}
+
+/* Submitted session — visually mute the form to signal read-only. */
+.submitted-form {
+    background-color: #fafafa;
+    opacity: 0.85;
+}
+
+.submitted-form .coaching-form-table td,
+.submitted-form .coaching-form-table th {
+    color: #706e6b;
+}

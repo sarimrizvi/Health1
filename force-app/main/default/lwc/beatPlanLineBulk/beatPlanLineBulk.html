@@ -1,0 +1,82 @@
+<template>
+    <lightning-card title="Add Beat Plan Lines" icon-name="standard:event">
+        <div slot="actions" class="slds-grid slds-gutters_xx-small bpl-actions">
+            <lightning-button label="+ Add Row" onclick={addRow} variant="neutral"></lightning-button>
+            <lightning-button label="Save All" onclick={saveAll} variant="brand" disabled={saving} class="slds-m-left_x-small"></lightning-button>
+        </div>
+
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <!-- Mobile-only action bar (hidden on desktop via CSS) -->
+            <div class="bpl-mobile-actions slds-m-bottom_small">
+                <lightning-button label="+ Add Row" onclick={addRow} variant="neutral"></lightning-button>
+                <lightning-button label="Save All" onclick={saveAll} variant="brand" disabled={saving} class="slds-m-left_x-small"></lightning-button>
+            </div>
+
+            <template lwc:if={hasRows}>
+                <div class="bpl-scroll">
+                    <!-- Column header bar -->
+                    <div class="bpl-row bpl-row_header slds-grid slds-gutters_x-small slds-text-title_caps">
+                        <div class="bpl-cell bpl-col-line"></div>
+                        <div class="bpl-cell bpl-col-date">Planned Date <span class="slds-required">*</span></div>
+                        <div class="bpl-cell bpl-col-type">Call Type</div>
+                        <div class="bpl-cell bpl-col-account">Account</div>
+                        <div class="bpl-cell bpl-col-contact">Contact</div>
+                        <div class="bpl-cell bpl-col-lead">Lead</div>
+                        <div class="bpl-cell bpl-col-joint">Joint?</div>
+                        <div class="bpl-cell bpl-col-objective">Visit Objective</div>
+                        <div class="bpl-cell bpl-col-actions"></div>
+                    </div>
+
+                    <!-- One row per line item -->
+                    <template for:each={rows} for:item="row" for:index="i">
+                        <lightning-record-edit-form key={row.uid} object-api-name="Beat_Plan_Line__c" data-row={i}>
+                            <div class="bpl-row slds-grid slds-gutters_x-small">
+                                <div class="bpl-cell bpl-col-line slds-text-color_weak">{row.displayIndex}</div>
+                                <div class="bpl-cell bpl-col-date" data-label="Planned Date">
+                                    <lightning-input-field field-name="Planned_Visit_Date__c" variant="label-hidden" required></lightning-input-field>
+                                </div>
+                                <div class="bpl-cell bpl-col-type" data-label="Call Type">
+                                    <lightning-input-field field-name="Visit_Type__c" variant="label-hidden"></lightning-input-field>
+                                </div>
+                                <div class="bpl-cell bpl-col-account" data-label="Account">
+                                    <lightning-input-field field-name="Account__c" variant="label-hidden"></lightning-input-field>
+                                </div>
+                                <div class="bpl-cell bpl-col-contact" data-label="Contact">
+                                    <lightning-input-field field-name="Contact__c" variant="label-hidden"></lightning-input-field>
+                                </div>
+                                <div class="bpl-cell bpl-col-lead" data-label="Lead">
+                                    <lightning-input-field field-name="Lead__c" variant="label-hidden"></lightning-input-field>
+                                </div>
+                                <div class="bpl-cell bpl-col-joint" data-label="Joint?">
+                                    <lightning-input-field field-name="Joint_Visit_Planned__c" variant="label-hidden"></lightning-input-field>
+                                </div>
+                                <div class="bpl-cell bpl-col-objective" data-label="Visit Objective">
+                                    <lightning-input-field field-name="Visit_Objective_Primary__c" variant="label-hidden"></lightning-input-field>
+                                </div>
+                                <div class="bpl-cell bpl-col-actions">
+                                    <lightning-button-icon icon-name="utility:delete"
+                                        alternative-text="Remove row" data-row={i}
+                                        onclick={removeRow} size="small"></lightning-button-icon>
+                                </div>
+                            </div>
+                        </lightning-record-edit-form>
+                    </template>
+                </div>
+            </template>
+
+            <template lwc:else>
+                <p class="slds-text-color_weak slds-p-vertical_small slds-text-align_center">
+                    No rows yet. Click <strong>+ Add Row</strong> to add a planned visit.
+                </p>
+            </template>
+
+            <!-- QA #19: bottom action bar — sticky on desktop+tablet so users don't scroll up to save -->
+            <template lwc:if={hasRows}>
+                <div class="bpl-bottom-actions slds-text-align_center slds-p-around_small slds-m-top_small">
+                    <lightning-button label="+ Add Row" onclick={addRow} variant="neutral"></lightning-button>
+                    <lightning-button label="Save All" onclick={saveAll} variant="brand" disabled={saving} class="slds-m-left_x-small"></lightning-button>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

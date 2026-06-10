@@ -1,0 +1,213 @@
+<template>
+    <lightning-card title={cardTitle} icon-name="standard:scorecard">
+        <div slot="actions">
+            <template if:true={showSaveButton}>
+                <lightning-button
+                    label="Save All"
+                    variant="neutral"
+                    onclick={handleSaveAll}
+                    disabled={isLoading}
+                    class="slds-m-right_x-small">
+                </lightning-button>
+            </template>
+            <template if:true={showSubmitButton}>
+                <lightning-button
+                    label="Submit"
+                    variant="brand"
+                    onclick={handleSubmit}
+                    disabled={submitDisabled}
+                    title="Submit locks the session. All ratings must have both scores.">
+                </lightning-button>
+            </template>
+        </div>
+
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Working..." size="small"></lightning-spinner>
+        </template>
+
+        <template if:true={isFinalLocked}>
+            <div class="slds-p-around_small slds-text-body_small slds-text-color_weak slds-text-align_center">
+                This session is submitted and locked. Contact L&amp;D Admin to reopen if changes are required.
+            </div>
+        </template>
+        <template if:true={showCoacheeHandoffBanner}>
+            <div class="slds-p-around_small slds-text-body_small slds-text-color_weak slds-text-align_center">
+                You have submitted your self ratings. Awaiting coach review.
+            </div>
+        </template>
+        <template if:true={showCoachHandoffBanner}>
+            <div class="slds-p-around_small slds-text-body_small slds-text-color_default slds-text-align_center">
+                Coachee has handed off. Please enter your reviewer ratings and submit to finalize.
+            </div>
+        </template>
+
+        <template if:false={hasRows}>
+            <div class="slds-p-around_medium slds-text-color_weak">
+                No ratings found. Ensure the session has been seeded with sub-competencies for its form type.
+            </div>
+        </template>
+
+        <template if:true={hasRows}>
+            <div class={gridCssClass}>
+                <table class="slds-table slds-table_bordered slds-table_cell-buffer coaching-form-table">
+                    <thead>
+                        <tr class="slds-line-height_reset">
+                            <th class="slds-text-title_caps col-competency" scope="col">Competency</th>
+                            <th class="slds-text-title_caps col-subcompetency" scope="col">Sub-Competency</th>
+                            <th class="slds-text-title_caps col-rating" scope="col">{selfLabel}</th>
+                            <template if:true={showReviewerColumn}>
+                                <th class="slds-text-title_caps col-rating" scope="col">{reviewerLabel}</th>
+                            </template>
+                            <th class="slds-text-title_caps col-numeric" scope="col">Average</th>
+                            <template if:true={showBaseline}>
+                                <th class="slds-text-title_caps col-numeric" scope="col">Prior Baseline</th>
+                            </template>
+                            <template if:true={showS1}>
+                                <th class="slds-text-title_caps col-numeric" scope="col">Session 1</th>
+                            </template>
+                            <template if:true={showS2}>
+                                <th class="slds-text-title_caps col-numeric" scope="col">Session 2</th>
+                            </template>
+                            <th class="slds-text-title_caps col-observations" scope="col">Observations</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={groups} for:item="grp">
+                            <template for:each={grp.rows} for:item="row">
+                                <tr key={row.ratingId} class="slds-hint-parent">
+                                    <td class="col-competency">
+                                        <strong>{row.displayCompetency}</strong>
+                                    </td>
+                                    <td class="col-subcompetency">
+                                        <div title={row.subCompetency}>{row.subCompetency}</div>
+                                    </td>
+                                    <td class="col-rating">
+                                        <lightning-combobox
+                                            data-id={row.ratingId}
+                                            variant="label-hidden"
+                                            value={row.selfRating}
+                                            options={ratingOptions}
+                                            disabled={selfReadOnly}
+                                            onchange={handleSelfRatingChange}>
+                                        </lightning-combobox>
+                                    </td>
+                                    <template if:true={showReviewerColumn}>
+                                        <td class="col-rating">
+                                            <lightning-combobox
+                                                data-id={row.ratingId}
+                                                variant="label-hidden"
+                                                value={row.reviewerRating}
+                                                options={ratingOptions}
+                                                disabled={reviewerReadOnly}
+                                                onchange={handleReviewerRatingChange}>
+                                            </lightning-combobox>
+                                        </td>
+                                    </template>
+                                    <td class="col-numeric">
+                                        <lightning-formatted-number
+                                            value={row.averageRating}
+                                            minimum-fraction-digits="1"
+                                            maximum-fraction-digits="2">
+                                        </lightning-formatted-number>
+                                    </td>
+                                    <template if:true={showBaseline}>
+                                        <td class="col-numeric">
+                                            <lightning-formatted-number
+                                                value={row.baselineAvg}
+                                                minimum-fraction-digits="1"
+                                                maximum-fraction-digits="2">
+                                            </lightning-formatted-number>
+                                        </td>
+                                    </template>
+                                    <template if:true={showS1}>
+                                        <td class="col-numeric">
+                                            <lightning-formatted-number
+                                                value={row.s1Avg}
+                                                minimum-fraction-digits="1"
+                                                maximum-fraction-digits="2">
+                                            </lightning-formatted-number>
+                                        </td>
+                                    </template>
+                                    <template if:true={showS2}>
+                                        <td class="col-numeric">
+                                            <lightning-formatted-number
+                                                value={row.s2Avg}
+                                                minimum-fraction-digits="1"
+                                                maximum-fraction-digits="2">
+                                            </lightning-formatted-number>
+                                        </td>
+                                    </template>
+                                    <td class="col-observations">
+                                        <lightning-textarea
+                                            data-id={row.ratingId}
+                                            variant="label-hidden"
+                                            value={row.observations}
+                                            disabled={observationsReadOnly}
+                                            onchange={handleObservationsChange}>
+                                        </lightning-textarea>
+                                    </td>
+                                </tr>
+                            </template>
+                            <tr key={grp.summaryKey} class="summary-row">
+                                <td colspan="2" class="slds-text-align_right">
+                                    OVERALL COMPETENCY SCORE
+                                </td>
+                                <td class="col-rating slds-text-align_center">
+                                    <lightning-formatted-number
+                                        value={grp.selfAvg}
+                                        minimum-fraction-digits="1"
+                                        maximum-fraction-digits="2">
+                                    </lightning-formatted-number>
+                                </td>
+                                <template if:true={showReviewerColumn}>
+                                    <td class="col-rating slds-text-align_center">
+                                        <lightning-formatted-number
+                                            value={grp.reviewerAvg}
+                                            minimum-fraction-digits="1"
+                                            maximum-fraction-digits="2">
+                                        </lightning-formatted-number>
+                                    </td>
+                                </template>
+                                <td class="col-numeric">
+                                    <lightning-formatted-number
+                                        value={grp.overallAvg}
+                                        minimum-fraction-digits="1"
+                                        maximum-fraction-digits="2">
+                                    </lightning-formatted-number>
+                                </td>
+                                <template if:true={showBaseline}>
+                                    <td class="col-numeric">
+                                        <lightning-formatted-number
+                                            value={grp.baselineGroupAvg}
+                                            minimum-fraction-digits="1"
+                                            maximum-fraction-digits="2">
+                                        </lightning-formatted-number>
+                                    </td>
+                                </template>
+                                <template if:true={showS1}>
+                                    <td class="col-numeric">
+                                        <lightning-formatted-number
+                                            value={grp.s1GroupAvg}
+                                            minimum-fraction-digits="1"
+                                            maximum-fraction-digits="2">
+                                        </lightning-formatted-number>
+                                    </td>
+                                </template>
+                                <template if:true={showS2}>
+                                    <td class="col-numeric">
+                                        <lightning-formatted-number
+                                            value={grp.s2GroupAvg}
+                                            minimum-fraction-digits="1"
+                                            maximum-fraction-digits="2">
+                                        </lightning-formatted-number>
+                                    </td>
+                                </template>
+                                <td class="col-observations"></td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </template>
+    </lightning-card>
+</template>

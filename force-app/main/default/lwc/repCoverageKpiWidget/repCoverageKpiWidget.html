@@ -1,0 +1,47 @@
+<template>
+    <lightning-card title="My Coverage (last 30 days)" icon-name="standard:live_chat">
+        <div class="slds-p-around_medium">
+
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-color_error">{errorMessage}</div>
+            </template>
+
+            <template lwc:elseif={hasData}>
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <div class="slds-col slds-size_1-of-2 slds-large-size_1-of-4 slds-p-around_x-small">
+                        <div class="slds-box slds-box_x-small slds-text-align_center">
+                            <p class="slds-text-heading_large">{daysInField}</p>
+                            <p class="slds-text-body_small slds-text-color_weak">Days in Field</p>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-large-size_1-of-4 slds-p-around_x-small">
+                        <div class="slds-box slds-box_x-small slds-text-align_center">
+                            <p class="slds-text-heading_large">{accountsVisited}</p>
+                            <p class="slds-text-body_small slds-text-color_weak">Accounts Visited</p>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-large-size_1-of-4 slds-p-around_x-small">
+                        <div class="slds-box slds-box_x-small slds-text-align_center">
+                            <p class="slds-text-heading_large">{physiciansVisited}</p>
+                            <p class="slds-text-body_small slds-text-color_weak">Physicians Visited</p>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-large-size_1-of-4 slds-p-around_x-small">
+                        <div class="slds-box slds-box_x-small slds-text-align_center">
+                            <p class="slds-text-heading_large">{totalVisits}</p>
+                            <p class="slds-text-body_small slds-text-color_weak">Total Visits</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-top_small">
+                    Counts Completed Visits owned by you in the last 30 days. Days in Field = distinct calendar dates with at least one Completed Visit.
+                </p>
+            </template>
+
+            <template lwc:else>
+                <p class="slds-text-body_small slds-text-color_weak">Loading coverage&hellip;</p>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

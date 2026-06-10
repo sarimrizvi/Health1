@@ -1,0 +1,78 @@
+<template>
+    <lightning-card title="Event Expenses" icon-name="standard:expense">
+        <template lwc:if={error}>
+            <div class="slds-p-horizontal_medium slds-text-color_error">{error}</div>
+        </template>
+
+        <template lwc:if={hasNoAttachments}>
+            <div class="slds-notify slds-notify_alert slds-alert_warning slds-m-horizontal_medium slds-m-bottom_small" role="alert">
+                <span class="slds-assistive-text">Warning</span>
+                <h2>No attachments yet — remember to upload supporting documents (Request Letter, brochure, CVs, payment artifacts) before submitting for approval.</h2>
+            </div>
+        </template>
+
+        <template lwc:if={readOnlyMessage}>
+            <div class="slds-p-horizontal_medium slds-text-color_weak slds-p-bottom_x-small">{readOnlyMessage}</div>
+        </template>
+
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+                <thead>
+                    <tr class="slds-text-title_caps">
+                        <th scope="col" style="width:30%">Category</th>
+                        <th scope="col" style="width:20%">Budget Amount</th>
+                        <template lwc:if={showActualColumn}>
+                            <th scope="col" style="width:20%">Actual Amount</th>
+                        </template>
+                        <th scope="col" style="width:30%">Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template for:each={rows} for:item="row" for:index="idx">
+                        <tr key={row.key}>
+                            <td>{row.category}</td>
+                            <td>
+                                <lightning-input type="number" step="0.01" variant="label-hidden"
+                                    label="Budget" value={row.budgetAmount}
+                                    data-idx={idx} data-field="budgetAmount"
+                                    disabled={budgetDisabled}
+                                    onchange={handleFieldChange}></lightning-input>
+                            </td>
+                            <template lwc:if={showActualColumn}>
+                                <td>
+                                    <lightning-input type="number" step="0.01" variant="label-hidden"
+                                        label="Actual" value={row.actualAmount}
+                                        data-idx={idx} data-field="actualAmount"
+                                        disabled={actualDisabled}
+                                        onchange={handleFieldChange}></lightning-input>
+                                </td>
+                            </template>
+                            <td>
+                                <lightning-input type="text" variant="label-hidden"
+                                    label="Description" value={row.description}
+                                    data-idx={idx} data-field="description"
+                                    disabled={descriptionDisabled}
+                                    onchange={handleFieldChange}></lightning-input>
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+                <tfoot>
+                    <tr class="slds-text-title_caps">
+                        <td><strong>Totals</strong></td>
+                        <td><lightning-formatted-number value={totalBudget} format-style="currency"></lightning-formatted-number></td>
+                        <template lwc:if={showActualColumn}>
+                            <td><lightning-formatted-number value={totalActual} format-style="currency"></lightning-formatted-number></td>
+                        </template>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="slds-m-top_medium slds-text-align_right">
+                <lightning-button label="Save Expenses" variant="brand"
+                    onclick={handleSave} disabled={saveDisabled}></lightning-button>
+            </div>
+        </div>
+    </lightning-card>
+</template>

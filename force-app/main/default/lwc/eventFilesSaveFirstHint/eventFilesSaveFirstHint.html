@@ -1,0 +1,18 @@
+<template>
+    <template lwc:if={isSaved}>
+        <div class="slds-notify slds-notify_alert slds-theme_info slds-m-bottom_small" role="alert">
+            <lightning-icon icon-name="utility:upload" size="x-small" alternative-text="Files" class="slds-m-right_x-small"></lightning-icon>
+            <span class="slds-text-body_regular">
+                Attach supporting documents (Request Letter, CVs, PAN/GST/Cheque, Attendance Sheet, photographs, etc.) in the Files section below.
+            </span>
+        </div>
+    </template>
+    <template lwc:else>
+        <div class="slds-notify slds-notify_alert slds-theme_warning slds-m-bottom_small" role="alert">
+            <lightning-icon icon-name="utility:warning" size="x-small" alternative-text="Save first" class="slds-m-right_x-small"></lightning-icon>
+            <span class="slds-text-body_regular">
+                <strong>Save the event as Draft first</strong> — Salesforce Files attach to a saved record. Click Save below, then upload supporting documents.
+            </span>
+        </div>
+    </template>
+</template>

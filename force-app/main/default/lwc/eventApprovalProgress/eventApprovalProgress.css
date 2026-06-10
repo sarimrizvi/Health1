@@ -1,0 +1,8 @@
+.stepper {
+    border-top: 1px solid #dddbda;
+    padding-top: 0.5rem;
+}
+.step-cell {
+    min-width: 120px;
+    flex: 1 1 0;
+}

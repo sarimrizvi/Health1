@@ -1,0 +1,8 @@
+<template>
+    <template lwc:if={isLocked}>
+        <div class="slds-notify slds-notify_alert slds-theme_warning" role="alert">
+            <lightning-icon icon-name="utility:lock" size="x-small" alternative-text="Locked" class="slds-m-right_x-small"></lightning-icon>
+            <span class="slds-text-body_regular">{bannerLabel}</span>
+        </div>
+    </template>
+</template>

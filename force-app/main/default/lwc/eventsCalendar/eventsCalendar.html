@@ -1,0 +1,49 @@
+<template>
+    <lightning-card title="Events Calendar" icon-name="standard:event">
+        <div slot="actions" class="slds-grid slds-gutters_xx-small">
+            <lightning-button-icon icon-name="utility:chevronleft" alternative-text="Previous month" onclick={prevMonth}></lightning-button-icon>
+            <lightning-button label="Today" variant="neutral" onclick={today} class="slds-m-horizontal_xx-small"></lightning-button>
+            <lightning-button-icon icon-name="utility:chevronright" alternative-text="Next month" onclick={nextMonth}></lightning-button-icon>
+        </div>
+
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <h2 class="slds-text-heading_medium slds-m-bottom_small">{monthLabel}</h2>
+
+            <template lwc:if={loading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+
+            <template lwc:if={errorMessage}>
+                <div class="slds-notify slds-notify_alert slds-theme_error">{errorMessage}</div>
+            </template>
+
+            <table class="slds-table slds-table_bordered slds-table_fixed-layout">
+                <thead>
+                    <tr>
+                        <template for:each={weekdayNames} for:item="w">
+                            <th key={w.key} class="slds-text-align_center slds-text-title_caps">{w.label}</th>
+                        </template>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template for:each={weeks} for:item="week">
+                        <tr key={week.key}>
+                            <template for:each={week.days} for:item="day">
+                                <td key={day.iso} class={day.cellClass}>
+                                    <div class="slds-text-body_small slds-text-color_weak slds-text-align_right">{day.day}</div>
+                                    <template lwc:if={day.hasEvents}>
+                                        <template for:each={day.events} for:item="ev">
+                                            <div key={ev.id} class="slds-m-top_xx-small">
+                                                <a data-id={ev.id} onclick={handleEventClick} class={ev.badgeClass} style="cursor:pointer; display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{ev.name}</a>
+                                            </div>
+                                        </template>
+                                    </template>
+                                </td>
+                            </template>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+    </lightning-card>
+</template>

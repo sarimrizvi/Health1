@@ -1,0 +1,87 @@
+<template>
+    <lightning-card title="Event Documents" icon-name="utility:upload">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+
+            <template lwc:if={hasGuidance}>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_x-small">
+                    Please attach the documents listed below where applicable. Files upload directly to this Event.
+                </p>
+                <ol class="slds-list_ordered slds-p-left_medium slds-m-bottom_medium">
+                    <template for:each={guidance} for:item="g">
+                        <li key={g.key} class="slds-p-vertical_xx-small">
+                            <strong>{g.title}</strong>
+                            <template lwc:if={g.hasContext}>
+                                <span class="slds-text-color_weak"> ({g.contextNote})</span>
+                            </template>
+                            <div class="slds-text-color_weak slds-p-top_xxx-small">{g.body}</div>
+                        </li>
+                    </template>
+                </ol>
+            </template>
+
+            <div class="slds-grid slds-gutters slds-m-bottom_small slds-wrap">
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-combobox
+                        name="docType"
+                        label="Document Type"
+                        placeholder="Select a document type…"
+                        value={selectedDocType}
+                        options={docTypeOptions}
+                        onchange={handleDocTypeChange}
+                        required>
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-align-bottom">
+                    <template lwc:if={uploadDisabled}>
+                        <p class="slds-text-color_weak slds-text-body_small slds-p-top_small">
+                            Pick a document type to enable upload.
+                        </p>
+                    </template>
+                    <template lwc:else>
+                        <lightning-file-upload
+                            label="Upload supporting documents"
+                            name="eventDocsUpload"
+                            accept={acceptedFormats}
+                            record-id={recordId}
+                            onuploadfinished={handleUploaded}
+                            multiple>
+                        </lightning-file-upload>
+                    </template>
+                </div>
+            </div>
+
+            <template lwc:if={hasFiles}>
+                <h3 class="slds-text-heading_small slds-m-top_medium slds-m-bottom_x-small">Uploaded Documents</h3>
+                <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_compact">
+                    <thead>
+                        <tr class="slds-text-title_caps">
+                            <th>File Name</th>
+                            <th>Type</th>
+                            <th>Size</th>
+                            <th>Uploaded By</th>
+                            <th>When</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={files} for:item="f">
+                            <tr key={f.contentDocumentId}>
+                                <td><a href={f.url} target="_blank">{f.title}</a></td>
+                                <td>{f.docType}</td>
+                                <td>{f.sizeKb} KB</td>
+                                <td>{f.uploadedBy}</td>
+                                <td><lightning-formatted-date-time value={f.uploadedAt} year="numeric" month="short" day="2-digit"></lightning-formatted-date-time></td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </template>
+            <template lwc:else>
+                <p class="slds-text-color_weak slds-p-top_x-small">No documents uploaded yet.</p>
+            </template>
+
+            <template lwc:if={error}>
+                <p class="slds-text-color_error slds-p-top_x-small">{error}</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,182 @@
+<template>
+    <lightning-card title="Customer 360 (AS)" icon-name="standard:account">
+        <div class="slds-p-around_medium">
+
+            <template lwc:if={recordId}>
+                <lightning-record-view-form
+                    record-id={recordId}
+                    object-api-name="Account"
+                    density="comfy">
+
+                    <div class="slds-section slds-is-open slds-m-bottom_medium">
+                        <h3 class="slds-section__title slds-theme_shade">
+                            <span class="slds-truncate slds-p-horizontal_small" title="Section 1 — Account Profile">
+                                Section 1 — Account Profile
+                            </span>
+                        </h3>
+                        <div class="slds-section__content slds-p-around_small">
+                            <lightning-output-field field-name="Name"></lightning-output-field>
+                            <lightning-output-field field-name="Account_Type__c"></lightning-output-field>
+                            <lightning-output-field field-name="Customer_Type__c"></lightning-output-field>
+                            <lightning-output-field field-name="BU_Tag__c"></lightning-output-field>
+                            <lightning-output-field field-name="Hospital_MCI_ID__c"></lightning-output-field>
+                            <lightning-output-field field-name="SAP_Customer_Id__c"></lightning-output-field>
+                            <lightning-output-field field-name="Is_Chain_Account__c"></lightning-output-field>
+                        </div>
+                    </div>
+
+                    <div class="slds-section slds-is-open slds-m-bottom_medium">
+                        <h3 class="slds-section__title slds-theme_shade">
+                            <span class="slds-truncate slds-p-horizontal_small" title="Section 2 — Lifecycle, Surgery & Beds">
+                                Section 2 — Lifecycle, Surgery &amp; Beds
+                            </span>
+                        </h3>
+                        <div class="slds-section__content slds-p-around_small">
+                            <lightning-output-field field-name="Lifecycle_Status__c"></lightning-output-field>
+                            <lightning-output-field field-name="Is_Active_HML__c"></lightning-output-field>
+                            <lightning-output-field field-name="Last_Invoice_Date__c"></lightning-output-field>
+                            <lightning-output-field field-name="Number_of_Beds__c"></lightning-output-field>
+                            <lightning-output-field field-name="Number_of_OT_Beds__c"></lightning-output-field>
+                            <lightning-output-field field-name="Annual_Surgery_Volume__c"></lightning-output-field>
+                        </div>
+                    </div>
+
+                </lightning-record-view-form>
+
+                <!--
+                  Section 3 — Category Potential. @wire to
+                  AsCustomer360Controller.getCategoryPotentials (primitive Id inbound,
+                  Aura-marshaller-safe per .claude/standards/apex.md).
+                -->
+                <div class="slds-section slds-is-open slds-m-bottom_medium">
+                    <h3 class="slds-section__title slds-theme_shade">
+                        <span class="slds-truncate slds-p-horizontal_small" title="Section 3 — Category Potential">
+                            Section 3 — Category Potential
+                        </span>
+                    </h3>
+                    <div class="slds-section__content slds-p-around_small">
+                        <p class="slds-text-body_small slds-m-bottom_small slds-text-color_weak">
+                            Potential figures from <code>Customer_Category_Potential__c</code> (S5-CCP-01).
+                            HML-realised revenue (Secondary Sales / Orders) joins in Sprint 3
+                            (<strong>S2-SSC-01</strong>, <strong>S2-POM-01</strong>).
+                            Competitor-share source is unresolved (<strong>OQ-AC3-002</strong>).
+                        </p>
+
+                        <template lwc:if={hasPotentials}>
+                            <lightning-datatable
+                                key-field="id"
+                                data={potentials}
+                                columns={potentialColumns}
+                                hide-checkbox-column
+                                resize-column-disabled>
+                            </lightning-datatable>
+                            <p class="slds-text-body_small slds-m-top_x-small slds-text-color_weak">
+                                {potentialCount} category potential(s) on this account.
+                            </p>
+                        </template>
+
+                        <template lwc:elseif={potentialsError}>
+                            <div class="slds-text-color_error">{potentialsError}</div>
+                        </template>
+
+                        <template lwc:else>
+                            <p class="slds-text-body_small slds-text-color_weak">
+                                No category potentials recorded for this account yet.
+                            </p>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:else>
+                <div class="slds-p-around_medium slds-text-color_weak slds-text-body_small">
+                    Open an Account record to view its 360 snapshot.
+                </div>
+            </template>
+
+            <template lwc:if={recordId}>
+                <div class="slds-section slds-is-open slds-m-top_medium">
+                    <h3 class="slds-section__title slds-theme_shade">
+                        <span class="slds-truncate slds-p-horizontal_small" title="Section 4 — Product Mix (Approved Secondary Sales, last 90 days)">
+                            Section 4 — Product Mix (Approved Secondary Sales, last 90 days)
+                        </span>
+                    </h3>
+                    <div class="slds-section__content slds-p-around_small">
+                        <template lwc:if={hasProductMix}>
+                            <lightning-datatable
+                                key-field="productName"
+                                data={productMix}
+                                columns={productMixColumns}
+                                hide-checkbox-column
+                                resize-column-disabled>
+                            </lightning-datatable>
+                        </template>
+                        <template lwc:elseif={productMixError}>
+                            <div class="slds-text-color_error">{productMixError}</div>
+                        </template>
+                        <template lwc:else>
+                            <p class="slds-text-body_small slds-text-color_weak">
+                                No Approved Secondary Sales in the last 90 days.
+                            </p>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="slds-section slds-is-open slds-m-top_medium">
+                    <h3 class="slds-section__title slds-theme_shade">
+                        <span class="slds-truncate slds-p-horizontal_small" title="Section 5 — Rep Effort (Completed Visits, last 90 days)">
+                            Section 5 — Rep Effort (Completed Visits, last 90 days)
+                        </span>
+                    </h3>
+                    <div class="slds-section__content slds-p-around_small">
+                        <template lwc:if={hasRepEffort}>
+                            <lightning-datatable
+                                key-field="ownerName"
+                                data={repEffort}
+                                columns={repEffortColumns}
+                                hide-checkbox-column
+                                resize-column-disabled>
+                            </lightning-datatable>
+                        </template>
+                        <template lwc:elseif={repEffortError}>
+                            <div class="slds-text-color_error">{repEffortError}</div>
+                        </template>
+                        <template lwc:else>
+                            <p class="slds-text-body_small slds-text-color_weak">
+                                No completed visits on this account in the last 90 days.
+                            </p>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="slds-section slds-is-open slds-m-top_medium">
+                    <h3 class="slds-section__title slds-theme_shade">
+                        <span class="slds-truncate slds-p-horizontal_small" title="Section 6 — OT / Surgery Activity (last 90 days)">
+                            Section 6 — OT / Surgery Activity (last 90 days)
+                        </span>
+                    </h3>
+                    <div class="slds-section__content slds-p-around_small">
+                        <template lwc:if={hasOT}>
+                            <lightning-datatable
+                                key-field="visitId"
+                                data={otActivity}
+                                columns={otColumns}
+                                hide-checkbox-column
+                                resize-column-disabled>
+                            </lightning-datatable>
+                        </template>
+                        <template lwc:elseif={otError}>
+                            <div class="slds-text-color_error">{otError}</div>
+                        </template>
+                        <template lwc:else>
+                            <p class="slds-text-body_small slds-text-color_weak">
+                                No OT / Surgery visits completed in the last 90 days.
+                            </p>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

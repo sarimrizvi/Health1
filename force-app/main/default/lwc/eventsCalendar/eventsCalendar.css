@@ -1,0 +1,16 @@
+.cal-cell {
+    vertical-align: top;
+    min-height: 5rem;
+    height: 5rem;
+    padding: 0.25rem !important;
+}
+
+.cal-cell_dim {
+    background-color: #fafafa;
+    color: #999;
+}
+
+.cal-cell_today {
+    background-color: #e8f4fd;
+    box-shadow: inset 0 0 0 2px #1589ee;
+}

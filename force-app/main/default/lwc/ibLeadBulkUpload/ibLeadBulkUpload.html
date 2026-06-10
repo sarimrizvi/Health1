@@ -1,0 +1,89 @@
+<template>
+    <lightning-card title="IB Lead Bulk Upload" icon-name="standard:lead">
+        <div class="slds-p-around_medium">
+
+            <p class="slds-text-body_small slds-m-bottom_small">
+                Upload a CSV with the columns:
+                <strong>FirstName, LastName, Company, Email, Phone, Country, Theme</strong>.
+                LastName and Company are required by the Lead object. The
+                LeadAssignmentService routes each inserted lead via the
+                LeadAssignmentMatrix__mdt (currently empty until the IB matrix
+                workshop produces rows — leads will land with the inserting
+                user as Owner).
+            </p>
+
+            <div class="slds-m-bottom_small">
+                <a href={sampleCsvDataUrl}
+                   download="ib-lead-bulk-upload-sample.csv"
+                   class="slds-button slds-button_neutral">
+                    <lightning-icon icon-name="utility:download"
+                                    size="x-small"
+                                    class="slds-m-right_x-small">
+                    </lightning-icon>
+                    Download sample CSV
+                </a>
+            </div>
+
+            <lightning-input
+                type="file"
+                label="CSV file"
+                accept=".csv,text/csv"
+                onchange={handleFileChange}>
+            </lightning-input>
+
+            <template if:true={parseError}>
+                <div class="slds-text-color_error slds-m-top_small">
+                    {parseError}
+                </div>
+            </template>
+
+            <template if:true={hasParsedRows}>
+                <div class="slds-m-top_medium">
+                    <p>
+                        Parsed <strong>{parsedRowCount}</strong> rows
+                        ({validRowCount} valid, {invalidRowCount} invalid).
+                    </p>
+
+                    <lightning-datatable
+                        key-field="rowIndex"
+                        data={parsedRows}
+                        columns={previewColumns}
+                        hide-checkbox-column>
+                    </lightning-datatable>
+
+                    <div class="slds-m-top_small">
+                        <lightning-button
+                            label="Upload Valid Rows"
+                            variant="brand"
+                            onclick={handleUpload}
+                            disabled={uploadDisabled}>
+                        </lightning-button>
+                    </div>
+                </div>
+            </template>
+
+            <template if:true={uploadInProgress}>
+                <div class="slds-m-top_small">
+                    <lightning-spinner alternative-text="Uploading"></lightning-spinner>
+                </div>
+            </template>
+
+            <template if:true={hasResults}>
+                <div class="slds-m-top_medium">
+                    <p>
+                        Inserted <strong>{successCount}</strong> of
+                        <strong>{attemptedCount}</strong>
+                        ({errorCount} errors).
+                    </p>
+                    <lightning-datatable
+                        key-field="rowIndex"
+                        data={results}
+                        columns={resultColumns}
+                        hide-checkbox-column>
+                    </lightning-datatable>
+                </div>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

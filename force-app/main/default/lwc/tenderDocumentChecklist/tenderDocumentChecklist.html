@@ -1,0 +1,63 @@
+<template>
+    <lightning-card title="Tender Document Checklist" icon-name="standard:document">
+
+        <div slot="actions">
+            <lightning-button
+                label="Refresh"
+                icon-name="utility:refresh"
+                onclick={handleRefresh}>
+            </lightning-button>
+        </div>
+
+        <div class="slds-p-around_medium">
+
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading checklist"></lightning-spinner>
+            </template>
+
+            <template if:true={hasError}>
+                <div class="slds-text-color_error slds-m-bottom_small">
+                    {error}
+                </div>
+            </template>
+
+            <template if:true={hasItems}>
+                <p class="slds-text-body_small slds-m-bottom_small">
+                    Files are matched to document types by case-insensitive
+                    substring on the file title (for example a file titled
+                    "NIT 2026 South Region.pdf" matches "NIT / Tender Notice").
+                    Required documents must be uploaded before the
+                    corresponding stage transition. This panel does NOT
+                    block stage transitions — it surfaces what is missing.
+                </p>
+
+                <lightning-datatable
+                    key-field="documentType"
+                    data={items}
+                    columns={columns}
+                    hide-checkbox-column>
+                </lightning-datatable>
+
+                <template if:true={hasMissingRequired}>
+                    <div class="slds-text-color_destructive slds-m-top_small">
+                        ⚠ {missingRequiredCount} required document(s) missing.
+                    </div>
+                </template>
+                <template if:false={hasMissingRequired}>
+                    <div class="slds-text-color_success slds-m-top_small">
+                        ✓ All required documents are uploaded.
+                    </div>
+                </template>
+            </template>
+
+            <template if:false={hasItems}>
+                <template if:false={isLoading}>
+                    <template if:false={hasError}>
+                        <p>No checklist data available.</p>
+                    </template>
+                </template>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,19 @@
+<template>
+    <template lwc:if={isVisible}>
+        <lightning-card title="Post-Event Execution" icon-name="standard:event">
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                <p class="slds-text-color_weak slds-m-bottom_small slds-text-body_small">
+                    Available after Dr. Ashok&apos;s approval. Capture actuals, attendance and closure details here.
+                </p>
+                <lightning-record-form
+                    record-id={recordId}
+                    object-api-name="Event__c"
+                    fields={fields}
+                    columns="2"
+                    mode="edit"
+                    layout-type="Compact">
+                </lightning-record-form>
+            </div>
+        </lightning-card>
+    </template>
+</template>

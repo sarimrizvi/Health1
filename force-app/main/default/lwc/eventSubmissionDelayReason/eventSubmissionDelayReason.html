@@ -1,0 +1,17 @@
+<template>
+    <template lwc:if={isVisible}>
+        <lightning-card title="Submission Delay Reason" icon-name="utility:warning">
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                <div class="slds-notify slds-notify_alert slds-theme_warning slds-m-bottom_small" role="alert">
+                    {bannerText}
+                </div>
+                <lightning-record-edit-form record-id={recordId} object-api-name="Event__c">
+                    <lightning-input-field field-name="Submission_Delay_Reason__c" required></lightning-input-field>
+                    <div class="slds-m-top_small">
+                        <lightning-button type="submit" label="Save Delay Reason" variant="brand"></lightning-button>
+                    </div>
+                </lightning-record-edit-form>
+            </div>
+        </lightning-card>
+    </template>
+</template>

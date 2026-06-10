@@ -1,0 +1,10 @@
+/* visitCheckInCheckOut — minimal SLDS-aligned cosmetics. */
+
+.visit-summary {
+    border-left: 3px solid var(--slds-g-color-brand-base-50, #1b96ff);
+    padding-left: 0.75rem;
+}
+
+.visit-summary dt {
+    font-weight: 600;
+}

@@ -1,0 +1,26 @@
+<template>
+    <lightning-card title="Document Guidance" icon-name="utility:info">
+        <template lwc:if={error}>
+            <div class="slds-p-horizontal_medium slds-text-color_error">{error}</div>
+        </template>
+        <template lwc:if={hasItems}>
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium slds-text-body_small">
+                <p class="slds-m-bottom_x-small slds-text-color_weak">
+                    Please attach the documents listed below where applicable. Files can be uploaded in the
+                    Files section just below this guidance.
+                </p>
+                <ol class="slds-list_ordered slds-p-left_medium">
+                    <template for:each={items} for:item="item">
+                        <li key={item.key} class="slds-p-vertical_xx-small">
+                            <strong>{item.title}</strong>
+                            <template lwc:if={item.hasContext}>
+                                <span class="slds-text-color_weak"> ({item.contextNote})</span>
+                            </template>
+                            <div class="slds-text-color_weak slds-p-top_xxx-small">{item.body}</div>
+                        </li>
+                    </template>
+                </ol>
+            </div>
+        </template>
+    </lightning-card>
+</template>

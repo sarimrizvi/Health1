@@ -1,0 +1,6 @@
+.primaryCta {
+    --slds-c-button-sizing-min-width: 260px;
+    --slds-c-button-spacing-block-start: 0.5rem;
+    --slds-c-button-spacing-block-end: 0.5rem;
+    --slds-c-button-text-font-weight: 700;
+}

@@ -1,0 +1,125 @@
+<apex:page standardController="Coaching_Session__c" extensions="CoachingSessionPDFController" renderAs="pdf" applyHtmlTag="true" applyBodyTag="true" showHeader="false" sidebar="false">
+<head>
+<style type="text/css">
+    body { font-family: Helvetica, Arial, sans-serif; font-size: 11px; color: #222; }
+    h1 { font-size: 18px; margin-bottom: 4px; }
+    h2 { font-size: 14px; margin-top: 18px; margin-bottom: 6px; border-bottom: 1px solid #ccc; padding-bottom: 2px; }
+    .meta { font-size: 10px; color: #555; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    th, td { border: 1px solid #999; padding: 5px 7px; text-align: left; vertical-align: top; }
+    th { background: #eee; font-size: 10px; text-transform: uppercase; }
+    .field-grid { margin-bottom: 12px; }
+    .field-grid td.label { width: 22%; font-weight: bold; background: #f7f7f7; }
+    .signature { margin-top: 28px; }
+    .sig-line { border-top: 1px solid #444; width: 240px; margin-top: 36px; padding-top: 4px; font-size: 9px; }
+</style>
+</head>
+<body>
+
+<h1>Coaching Session Report</h1>
+<div class="meta">
+    Generated {!NOW()}
+    <apex:outputText value=" — Session {!Coaching_Session__c.Name} ({!Coaching_Session__c.Session_Type__c})"/>
+</div>
+
+<h2>Session Details</h2>
+<table class="field-grid">
+    <tr><td class="label">Coachee</td>
+        <td><apex:outputField value="{!Coaching_Session__c.Coaching_Cycle__r.Coachee_User__c}"/></td></tr>
+    <tr><td class="label">Coach</td>
+        <td><apex:outputField value="{!Coaching_Session__c.Coaching_Cycle__r.Coach_User__c}"/></td></tr>
+    <tr><td class="label">Form Type</td>
+        <td><apex:outputField value="{!Coaching_Session__c.Coaching_Cycle__r.Form_Type__c}"/></td></tr>
+    <tr><td class="label">Session</td>
+        <td><apex:outputField value="{!Coaching_Session__c.Session_Type__c}"/></td></tr>
+    <tr><td class="label">Status</td>
+        <td><apex:outputField value="{!Coaching_Session__c.Status__c}"/></td></tr>
+    <tr><td class="label">Window Open</td>
+        <td><apex:outputField value="{!Coaching_Session__c.Window_Open_Date__c}"/></td></tr>
+    <tr><td class="label">Submission Deadline</td>
+        <td><apex:outputField value="{!Coaching_Session__c.Submission_Deadline__c}"/></td></tr>
+    <tr><td class="label">Submitted</td>
+        <td><apex:outputField value="{!Coaching_Session__c.Submitted_Date__c}"/></td></tr>
+</table>
+
+<h2>Score Summary</h2>
+<table class="field-grid">
+    <tr><td class="label">Self Score Avg</td>
+        <td><apex:outputField value="{!Coaching_Session__c.Self_Score_Avg__c}"/></td></tr>
+    <tr><td class="label">Coach Score Avg</td>
+        <td><apex:outputField value="{!Coaching_Session__c.Coach_Score_Avg__c}"/></td></tr>
+    <tr><td class="label">Final Score Avg</td>
+        <td><apex:outputField value="{!Coaching_Session__c.Final_Score_Avg__c}"/></td></tr>
+    <tr><td class="label">Ratings Count</td>
+        <td><apex:outputField value="{!Coaching_Session__c.Total_Rating_Count__c}"/></td></tr>
+</table>
+
+<h2>Ratings</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Sub-Competency</th>
+            <th>Self</th>
+            <th>Coach</th>
+            <th>Avg</th>
+            <th>Observations</th>
+        </tr>
+    </thead>
+    <tbody>
+        <apex:repeat value="{!ratings}" var="r">
+            <tr>
+                <td>{!r.subCompetency}</td>
+                <td>{!r.selfRating}</td>
+                <td>{!r.reviewerRating}</td>
+                <td>{!r.averageRating}</td>
+                <td>{!r.observations}</td>
+            </tr>
+        </apex:repeat>
+    </tbody>
+</table>
+
+<h2>Action Plans</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Competency</th>
+            <th>Status</th>
+            <th>Plan</th>
+        </tr>
+    </thead>
+    <tbody>
+        <apex:repeat value="{!actionPlans}" var="ap">
+            <tr>
+                <td>{!ap.competencyName}</td>
+                <td>{!ap.status}</td>
+                <td>{!ap.actionPlan}</td>
+            </tr>
+        </apex:repeat>
+    </tbody>
+</table>
+
+<h2>Coach Narrative</h2>
+<table class="field-grid">
+    <tr><td class="label">Overall Observations</td>
+        <td><apex:outputField value="{!Coaching_Session__c.Overall_Observations__c}"/></td></tr>
+    <tr><td class="label">Area of Development</td>
+        <td><apex:outputField value="{!Coaching_Session__c.Area_of_Development__c}"/></td></tr>
+    <tr><td class="label">Next Review Date</td>
+        <td><apex:outputField value="{!Coaching_Session__c.Next_Review_Date__c}"/></td></tr>
+</table>
+
+<div class="signature">
+    <table style="border: none;">
+        <tr>
+            <td style="border: none; width: 50%;">
+                <div class="sig-line">Coachee Signature / Date</div>
+            </td>
+            <td style="border: none; width: 50%;">
+                <div class="sig-line">Coach Signature / Date</div>
+            </td>
+        </tr>
+    </table>
+</div>
+
+</body>
+</apex:page>

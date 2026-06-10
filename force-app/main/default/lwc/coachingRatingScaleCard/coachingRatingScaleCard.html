@@ -1,0 +1,29 @@
+<template>
+    <lightning-card title="Rating Scale (D1-D4)" icon-name="utility:rating">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <p class="slds-text-color_weak slds-m-bottom_small slds-text-body_small">
+                Pick the level that best describes the rep's current state for the specific competency you are rating.
+            </p>
+            <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+                <thead>
+                    <tr class="slds-text-title_caps">
+                        <th>Level</th>
+                        <th>Name</th>
+                        <th>Competence</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template for:each={levels} for:item="lvl">
+                        <tr key={lvl.key}>
+                            <td><span class={lvl.style}>{lvl.value} — {lvl.key}</span></td>
+                            <td><strong>{lvl.label}</strong></td>
+                            <td>{lvl.competence}</td>
+                            <td><span class="slds-text-body_small">{lvl.cue}</span></td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+    </lightning-card>
+</template>

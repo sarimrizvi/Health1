@@ -1,0 +1,20 @@
+/* Defensive override for residual SLDS timeline ::before connector line
+   that overlapped with text in the approval history. Pairs with the markup
+   change away from slds-timeline classes. */
+.slds-timeline__item_expandable::before,
+.slds-item::before {
+    display: none !important;
+    content: none !important;
+}
+
+.slds-item {
+    border-left: none !important;
+    padding-left: 0;
+}
+
+/* QA #11: distinct visual sections for Submission vs Approval Steps */
+.bph-section h3 {
+    color: #444;
+    font-weight: 600;
+    letter-spacing: 0.0625rem;
+}

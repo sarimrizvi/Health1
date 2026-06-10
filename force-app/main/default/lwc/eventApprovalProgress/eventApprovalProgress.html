@@ -1,0 +1,92 @@
+<template>
+    <lightning-card title={cardTitle} icon-name="utility:approval">
+        <lightning-button-icon slot="actions"
+            icon-name="utility:refresh"
+            alternative-text="Refresh"
+            title="Refresh approval progress"
+            variant="border-filled"
+            size="medium"
+            disabled={refreshing}
+            onclick={handleRefresh}>
+        </lightning-button-icon>
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <template lwc:if={error}>
+                <p class="slds-text-color_error">{error}</p>
+            </template>
+
+            <template lwc:if={notSubmitted}>
+                <p class="slds-text-color_weak">{message}</p>
+            </template>
+
+            <template lwc:if={hasSteps}>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">
+                    Overall: <strong>{processStatus}</strong>
+                </p>
+
+                <template lwc:if={isStepperMode}>
+                    <div class="slds-grid slds-wrap slds-grid_align-spread stepper">
+                        <template for:each={steps} for:item="s" for:index="idx">
+                            <div key={s.label} class="slds-col slds-text-align_center slds-p-around_x-small step-cell">
+                                <lightning-icon icon-name={s.iconName} size="medium" class={s.variantClass}></lightning-icon>
+                                <p class={s.labelClass}>{s.label}</p>
+                                <p class="slds-text-body_small slds-text-color_weak">{s.approverName}</p>
+                                <template lwc:if={s.actedAt}>
+                                    <p class="slds-text-body_small slds-text-color_weak">
+                                        <lightning-formatted-date-time value={s.actedAt} year="numeric" month="short" day="2-digit"></lightning-formatted-date-time>
+                                    </p>
+                                </template>
+                                <template lwc:if={s.comments}>
+                                    <p class="slds-text-body_small slds-text-color_weak slds-truncate" title={s.comments}>
+                                        "{s.comments}"
+                                    </p>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+                <template lwc:if={isTableMode}>
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                        <thead>
+                            <tr class="slds-line-height_reset">
+                                <th scope="col"><div class="slds-truncate" title="Step Name">Step Name</div></th>
+                                <th scope="col"><div class="slds-truncate" title="Date">Date</div></th>
+                                <th scope="col"><div class="slds-truncate" title="Status">Status</div></th>
+                                <th scope="col"><div class="slds-truncate" title="Assigned To">Assigned To</div></th>
+                                <th scope="col"><div class="slds-truncate" title="Actual Approver">Actual Approver</div></th>
+                                <th scope="col"><div class="slds-truncate" title="Comments">Comments</div></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={steps} for:item="s">
+                                <tr key={s.label} class="slds-hint-parent">
+                                    <td>
+                                        <div class="slds-grid slds-grid_vertical-align-center">
+                                            <lightning-icon icon-name={s.iconName} size="x-small" class={s.variantClass} alternative-text={s.status}></lightning-icon>
+                                            <span class={s.labelClass} style="margin-left:0.5rem;">{s.label}</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <template lwc:if={s.actedAt}>
+                                            <lightning-formatted-date-time value={s.actedAt} year="numeric" month="short" day="2-digit" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                                        </template>
+                                        <template lwc:else>—</template>
+                                    </td>
+                                    <td><span class={s.statusBadgeClass}>{s.statusLabel}</span></td>
+                                    <td>{s.approverName}</td>
+                                    <td>{s.actualApproverLabel}</td>
+                                    <td>
+                                        <template lwc:if={s.comments}>
+                                            <span title={s.comments}>{s.comments}</span>
+                                        </template>
+                                        <template lwc:else>—</template>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,64 @@
+<template>
+    <lightning-card title="Decision Making Unit" icon-name="standard:account_score">
+        <div class="slds-p-around_medium">
+
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-color_error">{errorMessage}</div>
+            </template>
+
+            <template lwc:elseif={hasMembers}>
+                <template for:each={groups} for:item="g">
+                    <div key={g.role} class="slds-m-bottom_medium">
+                        <h3 class="slds-text-heading_small slds-m-bottom_x-small">
+                            {g.role}
+                            <span class="slds-badge slds-m-left_x-small">{g.count}</span>
+                        </h3>
+                        <ul class="slds-has-dividers_bottom-space">
+                            <template for:each={g.members} for:item="m">
+                                <li key={m.relationId} class="slds-item slds-p-vertical_x-small">
+                                    <div class="slds-grid slds-grid_align-spread">
+                                        <div>
+                                            <a href={m.contactId} target="_blank" rel="noopener">{m.contactName}</a>
+                                            <template lwc:if={m.doctorSpeciality}>
+                                                <span class="slds-text-body_small slds-text-color_weak slds-m-left_x-small">
+                                                    &middot; {m.doctorSpeciality}
+                                                </span>
+                                            </template>
+                                            <template lwc:if={m.hcpCategory}>
+                                                <span class="slds-text-body_small slds-text-color_weak slds-m-left_x-small">
+                                                    &middot; {m.hcpCategory}
+                                                </span>
+                                            </template>
+                                        </div>
+                                        <div>
+                                            <template lwc:if={m.lastVisitDate}>
+                                                <span class="slds-text-body_small slds-text-color_weak">
+                                                    Last visit <lightning-formatted-date-time
+                                                        value={m.lastVisitDate}
+                                                        year="numeric" month="short" day="2-digit">
+                                                    </lightning-formatted-date-time>
+                                                </span>
+                                            </template>
+                                            <template lwc:else>
+                                                <span class="slds-text-body_small slds-text-color_weak">
+                                                    No recent visit
+                                                </span>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+                </template>
+            </template>
+
+            <template lwc:else>
+                <p class="slds-text-body_small slds-text-color_weak">
+                    No DMU members captured yet. Link Contacts to this Account via AccountContactRelation and assign Hospital Role values to populate this view.
+                </p>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

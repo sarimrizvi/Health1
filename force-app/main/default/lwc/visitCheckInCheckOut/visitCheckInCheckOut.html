@@ -1,0 +1,129 @@
+<template>
+    <lightning-card title="Check-In / Check-Out" icon-name="utility:location">
+        <div class="slds-p-around_medium">
+
+            <template lwc:if={error}>
+                <div class="slds-notify slds-notify_alert slds-theme_error" role="alert">
+                    {error}
+                </div>
+            </template>
+
+            <!-- Status panel — always visible -->
+            <div class="slds-box slds-box_x-small slds-m-bottom_small slds-theme_default">
+                <dl class="slds-dl_horizontal">
+                    <dt class="slds-dl_horizontal__label">Check-In:</dt>
+                    <dd class="slds-dl_horizontal__detail">
+                        <template lwc:if={hasCheckIn}>
+                            ✓&nbsp;
+                            <lightning-formatted-date-time value={checkInTime}
+                                year="numeric" month="short" day="2-digit"
+                                hour="2-digit" minute="2-digit">
+                            </lightning-formatted-date-time>
+                            <template lwc:if={checkInGeoLabel}>
+                                <span class="slds-text-color_weak">&nbsp;@ {checkInGeoLabel}</span>
+                            </template>
+                        </template>
+                        <template lwc:else>
+                            <span class="slds-text-color_weak">— not yet</span>
+                        </template>
+                    </dd>
+
+                    <dt class="slds-dl_horizontal__label">Check-Out:</dt>
+                    <dd class="slds-dl_horizontal__detail">
+                        <template lwc:if={hasCheckOut}>
+                            ✓&nbsp;
+                            <lightning-formatted-date-time value={checkOutTime}
+                                year="numeric" month="short" day="2-digit"
+                                hour="2-digit" minute="2-digit">
+                            </lightning-formatted-date-time>
+                            <template lwc:if={checkOutGeoLabel}>
+                                <span class="slds-text-color_weak">&nbsp;@ {checkOutGeoLabel}</span>
+                            </template>
+                        </template>
+                        <template lwc:else>
+                            <span class="slds-text-color_weak">— not yet</span>
+                        </template>
+                    </dd>
+
+                    <template lwc:if={durationMinutes}>
+                        <dt class="slds-dl_horizontal__label">Duration:</dt>
+                        <dd class="slds-dl_horizontal__detail">{durationMinutes} minutes</dd>
+                    </template>
+                </dl>
+            </div>
+
+            <!-- Action buttons — both always rendered, individually disabled per state -->
+            <div class="slds-grid slds-gutters_xx-small">
+                <lightning-button
+                    label="Check In"
+                    variant="brand"
+                    icon-name="utility:check_in"
+                    onclick={handleCheckIn}
+                    disabled={checkInDisabled}
+                    class="slds-m-right_x-small">
+                </lightning-button>
+                <lightning-button
+                    label="Check Out"
+                    variant="destructive"
+                    icon-name="utility:check_out"
+                    onclick={handleCheckOut}
+                    disabled={checkOutDisabled}>
+                </lightning-button>
+            </div>
+
+            <template lwc:if={busy}>
+                <div class="slds-m-top_small">
+                    <lightning-spinner alternative-text="Working" size="small">
+                    </lightning-spinner>
+                </div>
+            </template>
+
+            <template lwc:if={isCompleted}>
+                <div class="slds-m-top_small slds-text-body_small slds-text-color_success">
+                    ✓ Visit completed. Both check-in and check-out captured.
+                </div>
+            </template>
+
+            <!-- Distance warning modal (QA Visit #25/#26) — non-blocking. -->
+            <template lwc:if={showGeoWarning}>
+                <section role="dialog" tabindex="-1"
+                         aria-modal="true"
+                         aria-labelledby="geo-warning-heading"
+                         class="slds-modal slds-fade-in-open">
+                    <div class="slds-modal__container">
+                        <header class="slds-modal__header">
+                            <h2 id="geo-warning-heading"
+                                class="slds-modal__title slds-hyphenate">
+                                Location warning
+                            </h2>
+                        </header>
+                        <div class="slds-modal__content slds-p-around_medium"
+                             data-id="geo-warning-body">
+                            <p>{geoWarningMessage}</p>
+                            <p class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">
+                                Check-in is not blocked. Choose Proceed to record this location,
+                                or Recheck to re-acquire GPS.
+                            </p>
+                        </div>
+                        <footer class="slds-modal__footer">
+                            <lightning-button
+                                label="Recheck"
+                                variant="neutral"
+                                onclick={handleGeoRecheck}
+                                data-id="geo-warning-recheck"
+                                class="slds-m-right_x-small">
+                            </lightning-button>
+                            <lightning-button
+                                label="Proceed"
+                                variant="brand"
+                                onclick={handleGeoProceed}
+                                data-id="geo-warning-proceed">
+                            </lightning-button>
+                        </footer>
+                    </div>
+                </section>
+                <div class="slds-backdrop slds-backdrop_open"></div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

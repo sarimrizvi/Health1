@@ -1,0 +1,116 @@
+<template>
+    <template lwc:if={error}>
+        <div class="slds-notify slds-notify_alert slds-theme_error slds-m-bottom_small">{error}</div>
+    </template>
+
+    <!-- Approval History card -->
+    <lightning-card title="Approval History" icon-name="standard:approval" class="slds-m-bottom_small">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <template lwc:if={hasApproval}>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">
+                    Overall status: <strong>{approvalStatus}</strong>
+                </p>
+
+                <!-- Submission subsection -->
+                <template lwc:if={hasSubmission}>
+                    <div class="slds-box slds-box_x-small slds-theme_shade slds-m-bottom_small bph-section">
+                        <h3 class="slds-text-title_caps slds-m-bottom_x-small">Submission</h3>
+                        <div class="slds-grid slds-gutters_x-small slds-grid_vertical-align-start">
+                            <div class="slds-col slds-no-flex slds-p-top_xxx-small">
+                                <lightning-icon icon-name={submissionStep.iconClass} size="small"></lightning-icon>
+                            </div>
+                            <div class="slds-col">
+                                <p class="slds-text-body_regular">
+                                    <strong>Submitted by</strong>
+                                    <template lwc:if={submissionStep.actorName}>&nbsp;— {submissionStep.actorName}</template>
+                                </p>
+                                <template lwc:if={submissionStep.actionedDate}>
+                                    <p class="slds-text-body_small slds-text-color_weak">
+                                        <lightning-formatted-date-time value={submissionStep.actionedDate}></lightning-formatted-date-time>
+                                    </p>
+                                </template>
+                                <template lwc:if={submissionStep.comments}>
+                                    <p class="slds-text-body_small slds-p-top_xxx-small">{submissionStep.comments}</p>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Approval Steps subsection -->
+                <template lwc:if={hasApprovalActions}>
+                    <div class="slds-box slds-box_x-small bph-section">
+                        <h3 class="slds-text-title_caps slds-m-bottom_x-small">Approval Steps</h3>
+                        <ul class="slds-list_vertical slds-has-dividers_around-space">
+                            <template for:each={approvalActionSteps} for:item="step">
+                                <li key={step.key} class="slds-item slds-p-vertical_x-small">
+                                    <div class="slds-grid slds-grid_vertical-align-start slds-gutters_x-small">
+                                        <div class="slds-col slds-no-flex slds-p-top_xxx-small">
+                                            <lightning-icon icon-name={step.iconClass} size="small"></lightning-icon>
+                                        </div>
+                                        <div class="slds-col">
+                                            <p class="slds-text-body_regular">
+                                                <strong>{step.label}</strong>
+                                                <template lwc:if={step.actorName}>&nbsp;— {step.actorName}</template>
+                                            </p>
+                                            <template lwc:if={step.actionedDate}>
+                                                <p class="slds-text-body_small slds-text-color_weak">
+                                                    <lightning-formatted-date-time value={step.actionedDate}></lightning-formatted-date-time>
+                                                </p>
+                                            </template>
+                                            <template lwc:if={step.comments}>
+                                                <p class="slds-text-body_small slds-p-top_xxx-small">{step.comments}</p>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+                </template>
+            </template>
+            <template lwc:else>
+                <p class="slds-text-color_weak slds-p-vertical_small">
+                    No approval submitted yet. Submit the Beat Plan for approval and steps will appear here.
+                </p>
+            </template>
+        </div>
+    </lightning-card>
+
+    <!-- Beat Plan History (Field History) card -->
+    <lightning-card title="Beat Plan History" icon-name="standard:record_lookup">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <template lwc:if={hasFieldHistory}>
+                <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+                    <thead>
+                        <tr class="slds-text-title_caps">
+                            <th>When</th>
+                            <th>Who</th>
+                            <th>Field</th>
+                            <th>Old Value</th>
+                            <th>New Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={history.fieldHistory} for:item="row">
+                            <tr key={row.key}>
+                                <td>
+                                    <lightning-formatted-date-time value={row.changedAt} year="numeric" month="short" day="2-digit" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                                </td>
+                                <td>{row.who}</td>
+                                <td>{row.field}</td>
+                                <td>{row.oldValue}</td>
+                                <td>{row.newValue}</td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </template>
+            <template lwc:else>
+                <p class="slds-text-color_weak slds-p-vertical_small">
+                    No tracked changes yet. Field updates on this Beat Plan will appear here.
+                </p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

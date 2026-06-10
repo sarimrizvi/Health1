@@ -1,0 +1,38 @@
+<template>
+    <template lwc:if={isVisible}>
+    <lightning-card title="Document Checklist" icon-name="utility:check">
+        <div class="slds-p-horizontal_medium">
+            <template if:true={hasItems}>
+                <ul class="slds-list_vertical slds-has-dividers_around-space">
+                    <template for:each={items} for:item="item">
+                        <li key={item.key} class="slds-p-vertical_x-small">
+                            <lightning-icon
+                                icon-name={item.icon}
+                                size="x-small"
+                                variant={item.variant}
+                                alternative-text={item.statusLabel}
+                                class="slds-m-right_x-small">
+                            </lightning-icon>
+                            <span class="slds-text-body_regular">{item.documentType}</span>
+                            <span class="slds-text-body_small slds-text-color_weak slds-m-left_x-small">
+                                ({item.statusLabel})
+                            </span>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+            <template if:false={hasItems}>
+                <p class="slds-text-body_small slds-text-color_weak slds-p-vertical_x-small">
+                    No required documents configured.
+                </p>
+            </template>
+            <p class="slds-text-body_small slds-text-color_weak slds-p-top_small">
+                {helpText}
+            </p>
+            <template if:true={error}>
+                <p class="slds-text-color_error slds-p-top_x-small">{error}</p>
+            </template>
+        </div>
+    </lightning-card>
+    </template>
+</template>

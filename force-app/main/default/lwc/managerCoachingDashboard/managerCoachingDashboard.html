@@ -1,0 +1,35 @@
+<template>
+    <lightning-card title="Manager Coaching Dashboard" icon-name="standard:coaching">
+        <div class="slds-p-around_medium">
+            <p class="slds-text-body_small slds-m-bottom_small slds-text-color_weak">
+                Direct reports + their latest coaching cycle (open or completed). Self / Coach scores
+                are independent averages across the cycle's sub-competency ratings; Combined Score is
+                their mean.
+            </p>
+
+            <template lwc:if={hasRows}>
+                <lightning-datatable
+                    key-field="repProfileId"
+                    data={rows}
+                    columns={columns}
+                    hide-checkbox-column
+                    resize-column-disabled>
+                </lightning-datatable>
+                <p class="slds-text-body_small slds-m-top_x-small slds-text-color_weak">
+                    {reportCount} direct report(s).
+                </p>
+            </template>
+
+            <template lwc:elseif={errorMessage}>
+                <div class="slds-text-color_error">{errorMessage}</div>
+            </template>
+
+            <template lwc:else>
+                <p class="slds-text-body_small slds-text-color_weak">
+                    No Rep Profiles found for you as L1 Manager. Once Rep Profile records are created
+                    with <code>L1_Manager__c</code> pointing at you, they will appear here.
+                </p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

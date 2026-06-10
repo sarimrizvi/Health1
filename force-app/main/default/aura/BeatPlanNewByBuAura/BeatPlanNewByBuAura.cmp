@@ -1,0 +1,11 @@
+<aura:component implements="lightning:actionOverride,lightning:isUrlAddressable" access="global" controller="BeatPlanNewByBuController">
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    <lightning:navigation aura:id="navService"/>
+    <aura:attribute name="busy" type="Boolean" default="true"/>
+    <aura:if isTrue="{!v.busy}">
+        <div class="slds-p-around_medium slds-align_absolute-center">
+            <lightning:spinner alternativeText="Opening new Beat Plan..." size="small"/>
+            <span class="slds-p-left_small">Opening new Beat Plan...</span>
+        </div>
+    </aura:if>
+</aura:component>

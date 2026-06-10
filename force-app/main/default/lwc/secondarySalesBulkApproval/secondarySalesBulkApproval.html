@@ -1,0 +1,74 @@
+<template>
+    <lightning-card title="Secondary Sales — Pending Approval" icon-name="standard:approval">
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-color_error slds-p-vertical_x-small">{errorMessage}</div>
+            </template>
+
+            <template lwc:if={hasRows}>
+                <div class="slds-grid slds-grid_align-spread slds-p-vertical_x-small">
+                    <div class="slds-text-body_small">
+                        Selected: {selectionCount} of {rows.length}
+                    </div>
+                    <div>
+                        <lightning-button
+                            label="Approve"
+                            variant="success"
+                            onclick={handleApprove}
+                            class="slds-m-right_x-small">
+                        </lightning-button>
+                        <lightning-button
+                            label="Reject"
+                            variant="destructive"
+                            onclick={handleReject}>
+                        </lightning-button>
+                    </div>
+                </div>
+                <lightning-datatable
+                    key-field="id"
+                    data={rows}
+                    columns={columns}
+                    onrowselection={handleRowSelection}>
+                </lightning-datatable>
+            </template>
+
+            <template lwc:else>
+                <div class="slds-p-vertical_medium slds-text-align_center slds-text-color_weak">
+                    No pending records from your direct reports.
+                </div>
+            </template>
+        </div>
+
+        <template lwc:if={showRejectModal}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <h2 class="slds-modal__title">Reject Secondary Sales</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <lightning-textarea
+                            label="Rejection Reason"
+                            value={rejectionReason}
+                            onchange={handleRejectReasonChange}
+                            required
+                            placeholder="Explain why these records are being rejected (required).">
+                        </lightning-textarea>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button
+                            label="Cancel"
+                            onclick={cancelReject}
+                            class="slds-m-right_x-small">
+                        </lightning-button>
+                        <lightning-button
+                            label="Reject"
+                            variant="destructive"
+                            onclick={confirmReject}>
+                        </lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+    </lightning-card>
+</template>

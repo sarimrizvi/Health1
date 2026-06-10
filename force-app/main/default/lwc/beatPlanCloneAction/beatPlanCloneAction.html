@@ -1,0 +1,34 @@
+<template>
+    <div class="slds-p-around_medium">
+        <p class="slds-text-body_regular slds-m-bottom_small">
+            Pick the <strong>Monday</strong> the new plan starts. All lines copy with dates shifted by the same delta.
+            You can edit any cloned line inline on the new plan after this finishes.
+        </p>
+        <lightning-input
+            type="date"
+            label="New Plan Week Start (must be a Monday)"
+            value={chosenDate}
+            onchange={handleDateChange}
+            required>
+        </lightning-input>
+
+        <div class="slds-m-top_medium slds-text-align_right">
+            <lightning-button
+                label="Cancel"
+                onclick={handleCancel}
+                class="slds-m-right_x-small"
+                disabled={isLoading}>
+            </lightning-button>
+            <lightning-button
+                variant="brand"
+                label="Clone"
+                onclick={handleClone}
+                disabled={cloneDisabled}>
+            </lightning-button>
+        </div>
+
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Cloning…" size="small"></lightning-spinner>
+        </template>
+    </div>
+</template>

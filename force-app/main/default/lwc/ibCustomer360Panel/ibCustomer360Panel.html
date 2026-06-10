@@ -1,0 +1,151 @@
+<template>
+    <lightning-card title="Customer 360 (IB)" icon-name="standard:account">
+        <div class="slds-p-around_medium">
+
+            <template lwc:if={recordId}>
+                <lightning-record-view-form
+                    record-id={recordId}
+                    object-api-name="Account"
+                    density="comfy">
+
+                    <!-- Section 1 — Account Profile -->
+                    <div class="slds-section slds-is-open slds-m-bottom_medium">
+                        <h3 class="slds-section__title slds-theme_shade">
+                            <span class="slds-truncate slds-p-horizontal_small" title="Section 1 — Account Profile">
+                                Section 1 — Account Profile
+                            </span>
+                        </h3>
+                        <div class="slds-section__content slds-p-around_small">
+                            <lightning-output-field field-name="Name"></lightning-output-field>
+                            <lightning-output-field field-name="BillingCountry"></lightning-output-field>
+                            <lightning-output-field field-name="Customer_Category__c"></lightning-output-field>
+                            <lightning-output-field field-name="Customer_Sub_Category__c"></lightning-output-field>
+                            <lightning-output-field field-name="Customer_Type__c"></lightning-output-field>
+                            <lightning-output-field field-name="Nature_of_Account__c"></lightning-output-field>
+                            <lightning-output-field field-name="Parent_Account_Group__c"></lightning-output-field>
+                            <lightning-output-field field-name="Account_Type__c"></lightning-output-field>
+                            <lightning-output-field field-name="Lifecycle_Status__c"></lightning-output-field>
+                        </div>
+                    </div>
+
+                    <!-- Section 4 — Regulatory & EXIM -->
+                    <div class="slds-section slds-is-open slds-m-bottom_medium">
+                        <h3 class="slds-section__title slds-theme_shade">
+                            <span class="slds-truncate slds-p-horizontal_small" title="Section 4 — Regulatory & EXIM">
+                                Section 4 — Regulatory &amp; EXIM
+                            </span>
+                        </h3>
+                        <div class="slds-section__content slds-p-around_small">
+                            <lightning-output-field field-name="EXIM_Compliant__c"></lightning-output-field>
+                            <lightning-output-field field-name="Inco_Terms__c"></lightning-output-field>
+                            <lightning-output-field field-name="Inco_Location__c"></lightning-output-field>
+                            <lightning-output-field field-name="Payment_Terms__c"></lightning-output-field>
+                            <lightning-output-field field-name="Total_Outstanding__c"></lightning-output-field>
+                            <p class="slds-text-body_small slds-m-top_x-small slds-text-color_weak">
+                                Regulatory certificates and contract PDFs attach via the standard Files related list on the Account page.
+                            </p>
+                        </div>
+                    </div>
+                </lightning-record-view-form>
+
+                <!-- Section 2 — Contract Status -->
+                <div class="slds-section slds-is-open slds-m-bottom_medium">
+                    <h3 class="slds-section__title slds-theme_shade">
+                        <span class="slds-truncate slds-p-horizontal_small" title="Section 2 — Contract Status">
+                            Section 2 — Contract Status
+                        </span>
+                    </h3>
+                    <div class="slds-section__content slds-p-around_small">
+                        <template lwc:if={contractError}>
+                            <div class="slds-text-color_error">{contractError}</div>
+                        </template>
+                        <template lwc:else>
+                            <lightning-badge
+                                label={contractBadgeLabel}
+                                class="slds-m-bottom_small">
+                            </lightning-badge>
+                            <template lwc:if={hasContract}>
+                                <p class="slds-text-body_small slds-text-color_weak">
+                                    Alerts fire automatically at 60/30/15/0 days via <code>Account_Contract_Renewal_Reminder</code> scheduled flow.
+                                </p>
+                            </template>
+                            <template lwc:else>
+                                <p class="slds-text-body_small slds-text-color_weak">
+                                    No contract dates on file. Populate Contract Start Date / End Date to enable renewal alerts.
+                                </p>
+                            </template>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Section 3 — Product Registration Matrix (Country × Brand) -->
+                <div class="slds-section slds-is-open slds-m-bottom_medium">
+                    <h3 class="slds-section__title slds-theme_shade">
+                        <span class="slds-truncate slds-p-horizontal_small" title="Section 3 — Product Registration Matrix">
+                            Section 3 — Product Registration Matrix
+                        </span>
+                    </h3>
+                    <div class="slds-section__content slds-p-around_small">
+                        <p class="slds-text-body_small slds-m-bottom_small slds-text-color_weak">
+                            Registration status per HML Brand for this Account's BillingCountry, derived from
+                            <code>Product_Registration__c</code>. Updates to the registration reflect here
+                            automatically (IB-ACC-004 AC4).
+                        </p>
+
+                        <template lwc:if={hasMatrix}>
+                            <lightning-datatable
+                                key-field="division"
+                                data={matrixRows}
+                                columns={matrixColumns}
+                                hide-checkbox-column
+                                resize-column-disabled>
+                            </lightning-datatable>
+                            <p class="slds-text-body_small slds-m-top_x-small slds-text-color_weak">
+                                {matrixCount} brand registration(s) on file for this country.
+                            </p>
+                        </template>
+
+                        <template lwc:elseif={matrixError}>
+                            <div class="slds-text-color_error">{matrixError}</div>
+                        </template>
+
+                        <template lwc:else>
+                            <p class="slds-text-body_small slds-text-color_weak">
+                                No registration records found. Set the Account's Billing Country, or add entries to
+                                <code>Product_Registration__c</code> for this market.
+                            </p>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:else>
+                <div class="slds-p-around_medium slds-text-color_weak slds-text-body_small">
+                    Open an Account record to view its IB 360 snapshot.
+                </div>
+            </template>
+
+            <!-- Section 5 — Revenue (SAP). Phase 2 stub. -->
+            <div class="slds-m-top_medium">
+                <lightning-card title="Section 5 — Revenue (SAP)" icon-name="utility:hourglass">
+                    <div class="slds-p-around_medium slds-text-color_weak slds-text-body_small">
+                        Quarterly/annual revenue graph pending SAP REST integration
+                        (<strong>BR-S1-T2</strong>, Phase 2 per BRD §9.1). BA confirmed 2026-04-23 to keep manual for now.
+                    </div>
+                </lightning-card>
+            </div>
+
+            <!-- Section 6 — Secondary Sales Trend. Stubbed for Sprint rollup. -->
+            <div class="slds-m-top_medium">
+                <lightning-card title="Section 6 — Secondary Sales Trend" icon-name="utility:hourglass">
+                    <div class="slds-p-around_medium slds-text-color_weak slds-text-body_small">
+                        6-month sell-through trend (SKU or Product Division level, depending on
+                        <code>Secondary_Data_Sharing_Scope__c</code>) pending
+                        <strong>S2-SSC-01</strong> Secondary Sales Cycle rollup.
+                    </div>
+                </lightning-card>
+            </div>
+
+        </div>
+    </lightning-card>
+</template>
